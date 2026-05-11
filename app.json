@@ -1,0 +1,22 @@
+{
+  "expo": {
+    "name": "OutFyt",
+    "slug": "outfyt",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "scheme": "outfyt",
+    "userInterfaceStyle": "automatic",
+    "assetBundlePatterns": ["**/*"],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.outfyt.app"
+    },
+    "android": {
+      "package": "com.outfyt.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#101014"
+      }
+    },
+    "plugins": []
+  }
+}
