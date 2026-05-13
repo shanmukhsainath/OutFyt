@@ -1,12 +1,16 @@
 "use client";
 import { motion } from "framer-motion";
 import { CountdownTimer } from "@/components/ui/CountdownTimer";
-import { products } from "@/lib/mockData";
 import { ProductCard } from "@/components/shop/ProductCard";
 import { Flame } from "lucide-react";
+import { Product } from "@/types";
 
-export function DealsSection() {
-  const dealProducts = products.filter((p) => p.discount >= 47).slice(0, 4);
+interface DealsSectionProps {
+  deals: Product[];
+}
+
+export function DealsSection({ deals }: DealsSectionProps) {
+  if (deals.length === 0) return null;
   const endMs = 4 * 3600000 + 23 * 60000 + 15000;
 
   return (
@@ -29,7 +33,7 @@ export function DealsSection() {
         </div>
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          {dealProducts.map((product, i) => (
+          {deals.slice(0, 4).map((product, i) => (
             <motion.div
               key={product.id}
               initial={{ opacity: 0, scale: 0.95 }}

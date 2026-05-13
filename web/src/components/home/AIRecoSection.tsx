@@ -1,16 +1,19 @@
 "use client";
 import { motion } from "framer-motion";
 import { Sparkles } from "lucide-react";
-import { products } from "@/lib/mockData";
+import { Product } from "@/types";
 import { ProductCard } from "@/components/shop/ProductCard";
 
-export function AIRecoSection() {
-  const aiProducts = [...products].sort((a, b) => (b.aiMatch ?? 0) - (a.aiMatch ?? 0)).slice(0, 4);
+interface AIRecoSectionProps {
+  aiProducts: Product[];
+}
+
+export function AIRecoSection({ aiProducts }: AIRecoSectionProps) {
+  if (aiProducts.length === 0) return null;
 
   return (
     <section className="py-12">
       <div className="max-w-[1400px] mx-auto px-4 md:px-6">
-        {/* AI banner */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -27,14 +30,14 @@ export function AIRecoSection() {
               Styled Just <span className="grad-purple">For You</span>
             </h2>
             <p className="text-zinc-300 text-base leading-relaxed">
-              Your AI style profile has analyzed your body type, color palette, and occasion preferences. These picks are{" "}
+              Your AI style profile analyzed your body type, colour palette and occasion preferences. These picks are{" "}
               <strong className="text-white">88–96% match</strong> for your unique fit.
             </p>
           </div>
         </motion.div>
 
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-          {aiProducts.map((product, i) => (
+          {aiProducts.slice(0, 4).map((product, i) => (
             <motion.div
               key={product.id}
               initial={{ opacity: 0, y: 20 }}
