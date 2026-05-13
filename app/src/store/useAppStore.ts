@@ -10,6 +10,27 @@ type TryOnDraft = {
   productDescription: string;
 };
 
+type OnboardingDraft = {
+  fullName: string;
+  email: string;
+  phone: string;
+  password: string;
+  height: string;
+  heightUnit: "cm" | "ft";
+  weight: string;
+  age: string;
+  gender: string;
+  bodyStructure: string;
+  skinTone: string;
+  skinToneHex: string;
+  shirtSize: string;
+  pantSize: string;
+  shoeSize: string;
+  fitPreference: string;
+  fashionInterests: string[];
+  scanConfidence: number;
+};
+
 type NewUserForm = {
   name: string;
   emailOrPhone: string;
@@ -21,6 +42,7 @@ type AppState = {
   avatar: AvatarProfile | null;
   mode: AppMode;
   signupForm: NewUserForm;
+  onboardingDraft: OnboardingDraft;
   tryOnDraft: TryOnDraft | null;
   tryOnResults: TryOnResult[];
   cart: CartItem[];
@@ -28,6 +50,7 @@ type AppState = {
   selectedSize: string;
   selectedPreference: string;
   setSignupForm: (form: Partial<NewUserForm>) => void;
+  setOnboardingDraft: (draft: Partial<OnboardingDraft>) => void;
   signIn: (session: AuthSession) => void;
   signOut: () => void;
   setAvatar: (avatar: AvatarProfile) => void;
@@ -50,6 +73,26 @@ export const useAppStore = create<AppState>((set) => ({
     emailOrPhone: "",
     password: ""
   },
+  onboardingDraft: {
+    fullName: "",
+    email: "",
+    phone: "",
+    password: "",
+    height: "",
+    heightUnit: "cm",
+    weight: "",
+    age: "",
+    gender: "",
+    bodyStructure: "average",
+    skinTone: "neutral",
+    skinToneHex: "#B88468",
+    shirtSize: "M",
+    pantSize: "30",
+    shoeSize: "8",
+    fitPreference: "regular",
+    fashionInterests: [],
+    scanConfidence: 0.84
+  },
   tryOnDraft: null,
   tryOnResults: [],
   cart: [],
@@ -63,6 +106,13 @@ export const useAppStore = create<AppState>((set) => ({
         ...form
       }
     })),
+  setOnboardingDraft: (draft) =>
+    set((state) => ({
+      onboardingDraft: {
+        ...state.onboardingDraft,
+        ...draft
+      }
+    })),
   signIn: (session) =>
     set(() => ({
       auth: session,
@@ -73,6 +123,26 @@ export const useAppStore = create<AppState>((set) => ({
       auth: null,
       avatar: null,
       mode: "signed_out",
+      onboardingDraft: {
+        fullName: "",
+        email: "",
+        phone: "",
+        password: "",
+        height: "",
+        heightUnit: "cm",
+        weight: "",
+        age: "",
+        gender: "",
+        bodyStructure: "average",
+        skinTone: "neutral",
+        skinToneHex: "#B88468",
+        shirtSize: "M",
+        pantSize: "30",
+        shoeSize: "8",
+        fitPreference: "regular",
+        fashionInterests: [],
+        scanConfidence: 0.84
+      },
       tryOnDraft: null,
       tryOnResults: []
     })),

@@ -4,21 +4,23 @@ import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { BlurView } from "expo-blur";
 import { Platform, StyleSheet } from "react-native";
 
-import { AvatarIntroScreen } from "../screens/AvatarIntroScreen";
-import { AvatarPermissionScreen } from "../screens/AvatarPermissionScreen";
-import { AvatarProfileScreen } from "../screens/AvatarProfileScreen";
-import { AvatarScanScreen } from "../screens/AvatarScanScreen";
-import { BodyScanScreen } from "../screens/BodyScanScreen";
 import { CheckoutScreen } from "../screens/CheckoutScreen";
+import { AvatarConfirmationScreen } from "../screens/AvatarConfirmationScreen";
+import { AvatarSetupScreen } from "../screens/AvatarSetupScreen";
+import { FashionPreferencesScreen } from "../screens/FashionPreferencesScreen";
 import { FeedScreen } from "../screens/FeedScreen";
 import { HomeScreen } from "../screens/HomeScreen";
 import { LoginScreen } from "../screens/LoginScreen";
+import { MeasurementsScreen } from "../screens/MeasurementsScreen";
 import { MessagesScreen } from "../screens/MessagesScreen";
 import { OrderTrackingScreen } from "../screens/OrderTrackingScreen";
 import { PostScreen } from "../screens/PostScreen";
 import { ProductDetailScreen } from "../screens/ProductDetailScreen";
 import { ProfileScreen } from "../screens/ProfileScreen";
 import { SignUpScreen } from "../screens/SignUpScreen";
+import { SkinToneScreen } from "../screens/SkinToneScreen";
+import { SplashScreen } from "../screens/SplashScreen";
+import { BodyScanScreen } from "../screens/BodyScanScreen";
 import { useAppStore } from "../store/useAppStore";
 import { useAppTheme } from "../theme/useAppTheme";
 import { MainTabParamList, RootStackParamList } from "./types";
@@ -62,11 +64,12 @@ function MainTabs() {
   );
 }
 
-function SignedOutStack() {
+function OnboardingStack() {
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="SignUp" component={SignUpScreen} />
+      <Stack.Screen name="Splash" component={SplashScreen} />
       <Stack.Screen name="Login" component={LoginScreen} />
+      <Stack.Screen name="SignUp" component={SignUpScreen} />
     </Stack.Navigator>
   );
 }
@@ -84,10 +87,11 @@ function AvatarSetupStack() {
         headerTitleStyle: { fontWeight: "800" }
       }}
     >
-      <Stack.Screen name="AvatarIntro" component={AvatarIntroScreen} options={{ headerShown: false }} />
-      <Stack.Screen name="AvatarPermission" component={AvatarPermissionScreen} options={{ title: "Camera Access" }} />
-      <Stack.Screen name="AvatarScan" component={AvatarScanScreen} options={{ title: "Scan Avatar" }} />
-      <Stack.Screen name="AvatarProfile" component={AvatarProfileScreen} options={{ title: "Save Profile" }} />
+      <Stack.Screen name="AvatarSetup" component={AvatarSetupScreen} options={{ headerShown: false }} />
+      <Stack.Screen name="Measurements" component={MeasurementsScreen} options={{ title: "Body Measurements" }} />
+      <Stack.Screen name="SkinTone" component={SkinToneScreen} options={{ title: "Skin Tone" }} />
+      <Stack.Screen name="FashionPreferences" component={FashionPreferencesScreen} options={{ title: "Fashion Preferences" }} />
+      <Stack.Screen name="AvatarConfirm" component={AvatarConfirmationScreen} options={{ headerShown: false }} />
       <Stack.Screen name="MainTabs" component={MainTabs} options={{ headerShown: false }} />
     </Stack.Navigator>
   );
@@ -106,10 +110,6 @@ function MainAppStack() {
         headerTitleStyle: { fontWeight: "800" }
       }}
     >
-      <Stack.Screen name="AvatarIntro" component={AvatarIntroScreen} options={{ headerShown: false }} />
-      <Stack.Screen name="AvatarPermission" component={AvatarPermissionScreen} options={{ title: "Camera Access" }} />
-      <Stack.Screen name="AvatarScan" component={AvatarScanScreen} options={{ title: "Scan Avatar" }} />
-      <Stack.Screen name="AvatarProfile" component={AvatarProfileScreen} options={{ title: "Save Profile" }} />
       <Stack.Screen name="MainTabs" component={MainTabs} options={{ headerShown: false }} />
       <Stack.Screen name="ProductDetail" component={ProductDetailScreen} options={{ title: "AI Try-On" }} />
       <Stack.Screen name="Checkout" component={CheckoutScreen} options={{ title: "Checkout" }} />
@@ -123,7 +123,7 @@ export function RootNavigator() {
   const mode = useAppStore((state) => state.mode);
 
   if (mode === "signed_out") {
-    return <SignedOutStack />;
+    return <OnboardingStack />;
   }
 
   if (mode === "avatar_setup") {

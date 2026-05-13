@@ -9,7 +9,10 @@ import { useAppTheme } from "../theme/useAppTheme";
 
 export function BodyScanScreen() {
   const { colors } = useAppTheme();
-  const { user, completeAvatarScan } = useAppStore();
+  const { avatar, markAvatarReady, onboardingDraft } = useAppStore();
+  const heightLabel = avatar?.heightCm ?? onboardingDraft.height ?? "172";
+  const bodyLabel = onboardingDraft.bodyStructure || "average";
+  const skinLabel = avatar?.skinToneLabel ?? onboardingDraft.skinTone ?? "neutral";
 
   return (
     <AppScreen contentStyle={styles.content}>
@@ -22,13 +25,13 @@ export function BodyScanScreen() {
       <View style={[styles.card, { backgroundColor: colors.surface }]}>
         <Text style={[styles.title, { color: colors.text }]}>Reusable AI avatar</Text>
         <Text style={[styles.body, { color: colors.textMuted }]}>
-          Manual profile first: {user.heightCm} cm, {user.bodyType} body type, {user.skinTone} undertone.
+          Manual profile first: {heightLabel} cm, {bodyLabel} body type, {skinLabel} undertone.
           Camera scan upgrades fit accuracy using pose landmarks and garment masks.
         </Text>
         <Pressable
           onPress={() => {
             Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-            completeAvatarScan();
+            markAvatarReady();
           }}
           style={[styles.button, { backgroundColor: colors.primary }]}
         >

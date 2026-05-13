@@ -35,7 +35,7 @@ export function AvatarProfileScreen({ navigation }: Props) {
         preference: selectedPreference
       });
       setAvatar(result);
-      navigation.replace("MainTabs");
+      navigation.replace("MainTabs", { screen: "Home" });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not save avatar profile.");
     } finally {

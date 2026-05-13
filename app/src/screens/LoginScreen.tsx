@@ -1,35 +1,35 @@
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 
-import { AppScreen } from "../components/AppScreen";
 import { fetchAvatarProfile, loginUser } from "../services/aiApi";
 import { useAppStore } from "../store/useAppStore";
-import { radii, spacing } from "../theme/tokens";
+import { spacing } from "../theme/tokens";
 import { useAppTheme } from "../theme/useAppTheme";
 import { RootStackParamList } from "../navigation/types";
+import { FloatingField, GlassCard, OnboardingScreen, PrimaryAction, SecondaryAction } from "../components/onboarding/OnboardingKit";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Login">;
 
 export function LoginScreen({ navigation }: Props) {
   const { colors } = useAppTheme();
-  const { signupForm, setSignupForm, signIn, setAvatar } = useAppStore();
+  const { signIn, setAvatar } = useAppStore();
+  const [emailOrPhone, setEmailOrPhone] = useState("");
+  const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function handleLogin() {
-    if (!signupForm.emailOrPhone || !signupForm.password) {
-      setError("Enter your contact and password.");
+    if (!emailOrPhone.trim() || !password.trim()) {
+      setError("Enter your email or phone and password.");
       return;
     }
 
     try {
       setLoading(true);
       setError(null);
-      const response = await loginUser({
-        emailOrPhone: signupForm.emailOrPhone,
-        password: signupForm.password
-      });
+      const response = await loginUser({ emailOrPhone, password });
       signIn({
         userId: response.userId,
         name: response.name,
@@ -37,13 +37,12 @@ export function LoginScreen({ navigation }: Props) {
         token: response.token
       });
 
-      if (response.avatarStatus === "ready") {
-        const profile = await fetchAvatarProfile(response.userId);
+      const profile = await fetchAvatarProfile(response.userId).catch(() => null);
+      if (profile) {
         setAvatar(profile);
-        navigation.replace("MainTabs");
-      } else {
-        navigation.replace("AvatarIntro");
       }
+
+      navigation.replace(response.avatarStatus === "ready" ? "MainTabs" : "AvatarSetup");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not log in.");
     } finally {
@@ -52,105 +51,103 @@ export function LoginScreen({ navigation }: Props) {
   }
 
   return (
-    <AppScreen>
-      <View style={styles.hero}>
-        <Text style={[styles.kicker, { color: colors.primary }]}>Welcome back</Text>
-        <Text style={[styles.title, { color: colors.text }]}>Log in to your style profile</Text>
-        <Text style={[styles.subtitle, { color: colors.textMuted }]}>Return to your avatar, try-on history, and saved looks.</Text>
-      </View>
+    <OnboardingScreen
+      kicker="Welcome back"
+      title="Log in to your style profile"
+      subtitle="Return to your avatar, try-on history, and saved looks."
+      progress={<View style={styles.progressStub} />}
+    >
+      <GlassCard>
+        <FloatingField label="Email" placeholder="style@outfyt.com" value={emailOrPhone} onChangeText={setEmailOrPhone} autoCapitalize="none" keyboardType="email-address" />
+        <FloatingField label="Password" placeholder="Enter your password" secureTextEntry value={password} onChangeText={setPassword} />
 
-      <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}> 
-        <TextInput
-          placeholder="Email or phone"
-          placeholderTextColor={colors.textMuted}
-          autoCapitalize="none"
-          keyboardType="email-address"
-          value={signupForm.emailOrPhone}
-          onChangeText={(value) => setSignupForm({ emailOrPhone: value })}
-          style={[styles.input, { color: colors.text, borderColor: colors.border }]}
-        />
-        <TextInput
-          placeholder="Password"
-          placeholderTextColor={colors.textMuted}
-          secureTextEntry
-          value={signupForm.password}
-          onChangeText={(value) => setSignupForm({ password: value })}
-          style={[styles.input, { color: colors.text, borderColor: colors.border }]}
-        />
+        <Pressable onPress={() => Alert.alert("Forgot password", "Connect Firebase password reset here.")}>
+          <Text style={[styles.forgot, { color: colors.textMuted }]}>Forgot Password?</Text>
+        </Pressable>
 
         {error ? <Text style={[styles.error, { color: colors.warning }]}>{error}</Text> : null}
 
-        <Pressable onPress={handleLogin} style={[styles.primaryButton, { backgroundColor: colors.primary }]}>
-          {loading ? <ActivityIndicator color="white" /> : <Text style={styles.primaryText}>Log in</Text>}
-        </Pressable>
+        <PrimaryAction title={loading ? "Logging in..." : "Login"} onPress={handleLogin} disabled={loading} />
 
-        <Pressable onPress={() => navigation.navigate("SignUp")}>
-          <Text style={[styles.link, { color: colors.textMuted }]}>New here? Create an account</Text>
-        </Pressable>
+        <View style={styles.socialStack}>
+          <SecondaryAction title="Continue with Google" onPress={() => Alert.alert("Google sign-in", "Wire this to Firebase Authentication.")} />
+          <SecondaryAction title="Continue with Apple" onPress={() => Alert.alert("Apple sign-in", "Wire this to Sign in with Apple.")} />
+        </View>
+
+        <View style={styles.linkRow}>
+          <Text style={[styles.linkText, { color: colors.textMuted }]}>Don’t have an account?</Text>
+          <Pressable onPress={() => navigation.replace("SignUp")}>
+            <Text style={[styles.linkAction, { color: colors.primary }]}>Sign Up</Text>
+          </Pressable>
+        </View>
+      </GlassCard>
+
+      <View style={styles.badgeRow}>
+        <View style={[styles.badge, { borderColor: colors.border, backgroundColor: colors.surface }]}>
+          <Ionicons name="sparkles" size={16} color={colors.primary} />
+          <Text style={[styles.badgeText, { color: colors.text }]}>Fashion-tech aesthetic</Text>
+        </View>
+        <View style={[styles.badge, { borderColor: colors.border, backgroundColor: colors.surface }]}>
+          <Ionicons name="lock-closed-outline" size={16} color={colors.primary} />
+          <Text style={[styles.badgeText, { color: colors.text }]}>Secure authentication</Text>
+        </View>
       </View>
-    </AppScreen>
+    </OnboardingScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  hero: {
-    paddingHorizontal: spacing.md,
-    paddingTop: spacing.xl,
-    paddingBottom: spacing.lg
+  progressStub: {
+    height: 6
   },
-  kicker: {
-    fontSize: 12,
-    fontWeight: "900",
-    letterSpacing: 1.4,
-    textTransform: "uppercase"
-  },
-  title: {
-    fontSize: 34,
-    fontWeight: "900",
-    lineHeight: 38,
-    marginTop: spacing.xs
-  },
-  subtitle: {
-    fontSize: 15,
-    lineHeight: 22,
-    marginTop: spacing.sm,
-    maxWidth: 340
-  },
-  card: {
-    borderRadius: radii.xl,
-    borderWidth: 1,
-    marginHorizontal: spacing.md,
-    padding: spacing.lg
-  },
-  input: {
-    borderRadius: radii.lg,
-    borderWidth: 1,
-    fontSize: 16,
+  forgot: {
+    fontSize: 13,
+    fontWeight: "800",
     marginBottom: spacing.sm,
-    paddingHorizontal: spacing.md,
-    paddingVertical: 14
+    textAlign: "right"
   },
   error: {
     fontSize: 13,
     fontWeight: "700",
     marginBottom: spacing.sm
   },
-  primaryButton: {
-    alignItems: "center",
-    borderRadius: 999,
-    height: 52,
-    justifyContent: "center",
-    marginTop: spacing.xs
+  socialStack: {
+    gap: spacing.sm,
+    marginTop: spacing.md
   },
-  primaryText: {
-    color: "white",
-    fontSize: 16,
+  linkRow: {
+    alignItems: "center",
+    flexDirection: "row",
+    gap: 6,
+    justifyContent: "center",
+    marginTop: spacing.lg
+  },
+  linkText: {
+    fontSize: 13,
+    fontWeight: "700"
+  },
+  linkAction: {
+    fontSize: 13,
     fontWeight: "900"
   },
-  link: {
-    fontSize: 13,
-    fontWeight: "700",
-    marginTop: spacing.md,
-    textAlign: "center"
+  badgeRow: {
+    flexDirection: "row",
+    gap: spacing.sm,
+    marginTop: spacing.lg
+  },
+  badge: {
+    alignItems: "center",
+    borderRadius: 999,
+    borderWidth: 1,
+    flex: 1,
+    flexDirection: "row",
+    gap: 8,
+    justifyContent: "center",
+    minHeight: 48,
+    paddingHorizontal: spacing.sm
+  },
+  badgeText: {
+    fontSize: 12,
+    fontWeight: "800"
   }
 });

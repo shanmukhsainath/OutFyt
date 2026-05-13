@@ -24,7 +24,11 @@ from app.schemas import (
     TryOnResultsResponse,
     TryOnResponse,
 )
-from app.services.generation import generate_tryon_replicate
+from app.services.generation import (
+    generate_tryon_replicate,
+    generate_tryon_huggingface,
+)
+from app.core.config import settings
 from app.services.segmentation import coarse_body_part_masks, remove_background_selfie_segmentation
 from app.services.storage import encode_png, save_image_bytes
 from app.services.vision import analyze_body_image, detect_face_opencv, load_image_from_base64
@@ -84,13 +88,23 @@ async def _generate_tryon_job(
         raise HTTPException(status_code=404, detail="Avatar profile not found")
 
     try:
-        result = await generate_tryon_replicate(
-            user_image_url=None,
-            user_image_base64=profile.get("scan_image_base64"),
-            product_image_url=product_image_url,
-            product_description=product_description,
-            skin_tone_hex=profile.get("skin_tone_hex", "#D8A77B"),
-        )
+        # Prefer Hugging Face OutfitAnyone model if configured, otherwise fall back to Replicate scaffold
+        if settings.huggingface_api_token:
+            result = await generate_tryon_huggingface(
+                user_image_url=None,
+                user_image_base64=profile.get("scan_image_base64"),
+                product_image_url=product_image_url,
+                product_description=product_description,
+                skin_tone_hex=profile.get("skin_tone_hex", "#D8A77B"),
+            )
+        else:
+            result = await generate_tryon_replicate(
+                user_image_url=None,
+                user_image_base64=profile.get("scan_image_base64"),
+                product_image_url=product_image_url,
+                product_description=product_description,
+                skin_tone_hex=profile.get("skin_tone_hex", "#D8A77B"),
+            )
         output_url = result["output_url"]
         fit_confidence = float(result.get("fit_confidence", 0.8))
         generation_ms = int(result.get("generation_ms", 0))
@@ -291,17 +305,26 @@ async def segment_person(payload: ImageInput) -> dict:
 
 @app.post("/v1/generate/try-on", response_model=TryOnResponse)
 async def generate_tryon(payload: TryOnRequest) -> dict:
-    if payload.provider != "replicate":
-        raise HTTPException(status_code=400, detail="Only replicate provider is implemented in this scaffold")
+    if payload.provider not in ("replicate", "huggingface"):
+        raise HTTPException(status_code=400, detail="Only replicate and huggingface providers are implemented in this scaffold")
 
     try:
-        return await generate_tryon_replicate(
-            user_image_url=str(payload.user_image_url) if payload.user_image_url else None,
-            user_image_base64=payload.user_image_base64,
-            product_image_url=str(payload.product_image_url),
-            product_description=payload.product_description,
-            skin_tone_hex=payload.skin_tone_hex,
-        )
+        if payload.provider == "huggingface":
+            return await generate_tryon_huggingface(
+                user_image_url=str(payload.user_image_url) if payload.user_image_url else None,
+                user_image_base64=payload.user_image_base64,
+                product_image_url=str(payload.product_image_url),
+                product_description=payload.product_description,
+                skin_tone_hex=payload.skin_tone_hex,
+            )
+        else:
+            return await generate_tryon_replicate(
+                user_image_url=str(payload.user_image_url) if payload.user_image_url else None,
+                user_image_base64=payload.user_image_base64,
+                product_image_url=str(payload.product_image_url),
+                product_description=payload.product_description,
+                skin_tone_hex=payload.skin_tone_hex,
+            )
     except RuntimeError as exc:
         return {
             "output_url": str(payload.product_image_url),
